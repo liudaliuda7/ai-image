@@ -90,20 +90,18 @@ export function CreationArea() {
             </div>
           </div>
 
-          <div className="flex items-stretch space-x-4 mb-6">
-            <div className="flex-1 flex items-center space-x-4">
-              <button className="flex-1 h-28 bg-gradient-to-b from-primary-500 to-primary-600 rounded-xl flex flex-col items-center justify-center text-white hover:from-primary-600 hover:to-primary-700 transition-all shadow-lg shadow-primary-100">
-                <Palette className="w-8 h-8 mb-2" />
-                <span className="text-sm font-medium">风格模型</span>
-              </button>
+          <div className="flex items-center space-x-4 mb-6">
+            <button className="w-16 h-16 bg-gradient-to-b from-primary-500 to-primary-600 rounded-xl flex flex-col items-center justify-center text-white hover:from-primary-600 hover:to-primary-700 transition-all shadow-lg shadow-primary-100">
+              <Palette className="w-6 h-6 mb-1" />
+              <span className="text-xs font-medium text-white">风格模型</span>
+            </button>
 
-              <div className="w-px bg-gray-200"></div>
+            <div className="w-px h-16 bg-gray-200"></div>
 
-              <button className="flex-1 h-28 bg-gray-50 border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center text-gray-400 hover:border-primary-400 hover:text-primary-500 hover:bg-primary-50 transition-all">
-                <Upload className="w-8 h-8 mb-2" />
-                <span className="text-sm font-medium">上传图片</span>
-              </button>
-            </div>
+            <button className="w-16 h-16 bg-gray-50 border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center text-gray-400 hover:border-primary-400 hover:text-primary-500 hover:bg-primary-50 transition-all">
+              <Upload className="w-6 h-6 mb-1" />
+              <span className="text-xs font-medium">上传图片</span>
+            </button>
           </div>
 
           <div className="flex items-center justify-between pt-4 border-t border-gray-100">
