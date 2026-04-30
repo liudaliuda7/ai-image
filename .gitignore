@@ -16,3 +16,12 @@ uploads/
 data/
 *.sqlite
 *.db
+
+# 项目指南文档（本地参考用，不上传）
+API_KEY_GUIDE.md
+API_KEY_GUIDE_CHINA.md
+CHINA_API_SETUP.md
+SETUP_API2D.md
+FIRST_STEP_SUMMARY.md
+DEVELOPMENT_GUIDE.md
+PROMPT_GUIDE.md

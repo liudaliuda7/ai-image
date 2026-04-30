@@ -2,6 +2,7 @@ export const config = {
   port: process.env.PORT || 3001,
   nodeEnv: process.env.NODE_ENV || 'development',
   openaiApiKey: process.env.OPENAI_API_KEY || '',
+  openaiBaseUrl: process.env.OPENAI_BASE_URL || 'https://api.openai.com',
   stableDiffusionApiKey: process.env.STABLE_DIFFUSION_API_KEY || '',
   stableDiffusionApiUrl: process.env.STABLE_DIFFUSION_API_URL || 'https://api.stability.ai',
   jwtSecret: process.env.JWT_SECRET || 'your-secret-key-change-in-production',

@@ -23,7 +23,7 @@ export class ImageGenerationService {
 
     try {
       const response = await axios.post(
-        'https://api.openai.com/v1/images/generations',
+        `${config.openaiBaseUrl}/v1/images/generations`,
         {
           model: options.model || 'dall-e-3',
           prompt,
