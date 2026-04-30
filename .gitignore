@@ -1,0 +1,18 @@
+# Git 忽略文件
+node_modules/
+dist/
+.env
+.env.local
+*.log
+.DS_Store
+coverage/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.cache/
+uploads/
+data/
+*.sqlite
+*.db

@@ -1,0 +1,14 @@
+import { useState } from 'react'
+import { ImageGenerator } from '../components/ImageGenerator/ImageGenerator'
+import { Header } from '../components/Header/Header'
+
+export default function HomePage() {
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <Header />
+      <main className="mt-8">
+        <ImageGenerator />
+      </main>
+    </div>
+  )
+}

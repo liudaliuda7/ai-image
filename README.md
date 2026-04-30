@@ -92,49 +92,70 @@ ai-image/
 2. 生产环境部署
 3. 监控和日志系统
 
-## 快速开始
+## 🚀 快速开始
 
 ### 环境要求
 - Node.js 18+
-- npm 或 yarn
+- npm 9+
 - Git
 
-### 安装和运行
+### ⚡ 快速启动（推荐）
 
-1. 克隆项目
+```bash
+# 1. 运行安装脚本
+./setup.sh
+
+# 2. 配置环境变量
+cp .env.example .env
+# 编辑.env 文件，添加你的 OPENAI_API_KEY
+
+# 3. 启动开发服务器
+npm run dev
+```
+
+### 📋 详细安装步骤
+
+1. **克隆项目**
 ```bash
 git clone <repository-url>
 cd ai-image
 ```
 
-2. 安装依赖
+2. **安装依赖**
 ```bash
-# 前端
-cd frontend
-npm install
+# 方式一：使用安装脚本（推荐）
+./setup.sh
 
-# 后端
-cd ../backend
+# 方式二：手动安装
 npm install
+cd frontend && npm install
+cd ../backend && npm install
 ```
 
-3. 环境配置
+3. **配置环境变量**
 ```bash
-# 复制环境变量文件
 cp .env.example .env
-# 编辑.env文件，配置API密钥等
 ```
 
-4. 启动开发服务器
+编辑 `.env` 文件：
+```env
+OPENAI_API_KEY=sk-your-api-key-here
+JWT_SECRET=your-secret-key
+```
+
+4. **启动开发服务器**
 ```bash
-# 启动后端（端口3001）
-cd backend
+# 同时启动前后端
 npm run dev
 
-# 启动前端（端口3000）
-cd ../frontend
-npm run dev
+# 或分别启动
+# 终端 1: cd backend && npm run dev
+# 终端 2: cd frontend && npm run dev
 ```
+
+5. **访问应用**
+- 前端：http://localhost:3000
+- 后端：http://localhost:3001
 
 ## API密钥配置
 
@@ -149,13 +170,57 @@ OPENAI_API_KEY=your_openai_api_key_here
 STABLE_DIFFUSION_API_KEY=your_sd_api_key_here
 ```
 
-## 贡献指南
+## 📚 文档导航
 
-1. Fork项目
-2. 创建功能分支
-3. 提交代码变更
-4. 创建Pull Request
+- **[QUICKSTART.md](./QUICKSTART.md)** - 快速开始指南
+- **[DEVELOPMENT_GUIDE.md](./DEVELOPMENT_GUIDE.md)** - 详细开发指南
+- **[PROMPT_GUIDE.md](./PROMPT_GUIDE.md)** - AI Prompt 编写指南
+- **[PROJECT_STRUCTURE.md](./PROJECT_STRUCTURE.md)** - 项目结构说明
+- **[STEP1_COMPLETE.md](./STEP1_COMPLETE.md)** - 第一步完成总结
 
-## 许可证
+## 🗺️ 开发路线图
+
+### ✅ 第一阶段：基础架构（已完成）
+- [x] 项目初始化
+- [x] 前后端框架搭建
+- [x] 基础组件开发
+- [x] 数据库设计
+
+### 🔄 第二阶段：核心功能（进行中）
+- [ ] AI API 深度集成
+- [ ] 用户认证系统
+- [ ] 图片管理功能
+- [ ] 错误处理优化
+
+### ⏳ 第三阶段：功能完善
+- [ ] 图片变体生成
+- [ ] 风格模板系统
+- [ ] 移动端优化
+- [ ] 性能优化
+
+### ⏳ 第四阶段：测试部署
+- [ ] 单元测试
+- [ ] 集成测试
+- [ ] 生产部署
+- [ ] 监控系统
+
+## 🤝 贡献指南
+
+1. Fork 项目
+2. 创建功能分支 (`git checkout -b feature/AmazingFeature`)
+3. 提交代码变更 (`git commit -m 'Add some AmazingFeature'`)
+4. 推送到分支 (`git push origin feature/AmazingFeature`)
+5. 创建 Pull Request
+
+## 📄 许可证
 
 MIT License
+
+## 🙏 致谢
+
+感谢以下开源项目：
+- [React](https://react.dev/)
+- [Vite](https://vitejs.dev/)
+- [Express](https://expressjs.com/)
+- [OpenAI](https://openai.com/)
+- [Tailwind CSS](https://tailwindcss.com/)
