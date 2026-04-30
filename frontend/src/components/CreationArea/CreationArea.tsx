@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Image, Video, Users, Sparkles, Upload, Wand2, Settings, Layers, ArrowRight } from 'lucide-react'
+import { Image, Video, Users, Sparkles, Upload, Wand2, Layers, ArrowRight, Palette } from 'lucide-react'
 
 interface Tab {
   id: string
@@ -7,16 +7,9 @@ interface Tab {
   icon: React.ReactNode
 }
 
-interface StyleModel {
-  id: string
-  name: string
-  image: string
-}
-
 export function CreationArea() {
   const [activeTab, setActiveTab] = useState('image')
   const [prompt, setPrompt] = useState('')
-  const [selectedStyle, setSelectedStyle] = useState<string | null>(null)
   const [selectedModel, setSelectedModel] = useState('sdxl')
   const [selectedRatio, setSelectedRatio] = useState('1:1')
   const [isGenerating, setIsGenerating] = useState(false)
@@ -26,13 +19,6 @@ export function CreationArea() {
     { id: 'video', label: '视频生成', icon: <Video className="w-4 h-4" /> },
     { id: 'digital', label: '数字人', icon: <Users className="w-4 h-4" /> },
     { id: 'motion', label: '动作模仿', icon: <Sparkles className="w-4 h-4" /> },
-  ]
-
-  const styleModels: StyleModel[] = [
-    { id: 'realistic', name: '写实风格', image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=realistic%20photography%20style%20preview%20thumbnail&image_size=square' },
-    { id: 'anime', name: '动漫风格', image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=anime%20manga%20art%20style%20preview%20thumbnail&image_size=square' },
-    { id: 'digital', name: '数字艺术', image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=digital%20art%20illustration%20style%20preview%20thumbnail&image_size=square' },
-    { id: '3d', name: '3D渲染', image: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=3d%20render%20cinematic%20style%20preview%20thumbnail&image_size=square' },
   ]
 
   const models = [
@@ -85,65 +71,38 @@ export function CreationArea() {
         </div>
 
         <div className="p-6">
-          <div className="relative mb-6">
+          <div className="relative mb-4">
             <div className="flex items-center space-x-2 mb-3">
               <Wand2 className="w-5 h-5 text-primary-500" />
               <span className="text-sm font-medium text-gray-700">输入描述词</span>
             </div>
-            <div className="flex space-x-3">
-              <div className="flex-1 relative">
-                <textarea
-                  value={prompt}
-                  onChange={(e) => setPrompt(e.target.value)}
-                  placeholder="描述你想要生成的图片，例如：一只可爱的橘猫坐在樱花树下，阳光透过花瓣洒下来，写实风格，4K 高清..."
-                  className="w-full min-h-28 px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all resize-none"
-                  rows={3}
-                />
-                <div className="absolute bottom-3 right-3 flex items-center space-x-2">
-                  <span className="text-xs text-gray-400">{prompt.length}/1000</span>
-                </div>
-              </div>
-              <div className="flex flex-col space-y-2">
-                <button className="w-20 h-20 bg-gray-50 border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center text-gray-400 hover:border-primary-400 hover:text-primary-500 transition-all">
-                  <Upload className="w-6 h-6 mb-1" />
-                  <span className="text-xs">上传图片</span>
-                </button>
-                <button className="w-20 h-10 bg-gray-50 border border-gray-200 rounded-xl flex items-center justify-center text-gray-500 hover:border-primary-400 hover:text-primary-500 transition-all">
-                  <Settings className="w-4 h-4" />
-                </button>
+            <div className="flex-1 relative">
+              <textarea
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                placeholder="描述你想要生成的图片，例如：一只可爱的橘猫坐在樱花树下，阳光透过花瓣洒下来，写实风格，4K 高清..."
+                className="w-full min-h-28 px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all resize-none"
+                rows={3}
+              />
+              <div className="absolute bottom-3 right-3 flex items-center space-x-2">
+                <span className="text-xs text-gray-400">{prompt.length}/1000</span>
               </div>
             </div>
           </div>
 
-          <div className="mb-6">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center space-x-2">
-                <Layers className="w-5 h-5 text-primary-500" />
-                <span className="text-sm font-medium text-gray-700">风格模型</span>
-              </div>
-              <button className="text-xs text-primary-600 hover:text-primary-700 font-medium">
-                查看全部
+          <div className="flex items-stretch space-x-4 mb-6">
+            <div className="flex-1 flex items-center space-x-4">
+              <button className="flex-1 h-28 bg-gradient-to-b from-primary-500 to-primary-600 rounded-xl flex flex-col items-center justify-center text-white hover:from-primary-600 hover:to-primary-700 transition-all shadow-lg shadow-primary-100">
+                <Palette className="w-8 h-8 mb-2" />
+                <span className="text-sm font-medium">风格模型</span>
               </button>
-            </div>
-            <div className="flex space-x-3 overflow-x-auto pb-2">
-              {styleModels.map((style) => (
-                <button
-                  key={style.id}
-                  onClick={() => setSelectedStyle(selectedStyle === style.id ? null : style.id)}
-                  className={`flex-shrink-0 group`}
-                >
-                  <div className={`w-20 h-20 rounded-xl overflow-hidden mb-2 border-2 transition-all ${selectedStyle === style.id ? 'border-primary-500 shadow-lg shadow-primary-100' : 'border-transparent group-hover:border-gray-300'}`}>
-                    <img
-                      src={style.image}
-                      alt={style.name}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <span className={`text-xs text-center block ${selectedStyle === style.id ? 'text-primary-600 font-medium' : 'text-gray-600'}`}>
-                    {style.name}
-                  </span>
-                </button>
-              ))}
+
+              <div className="w-px bg-gray-200"></div>
+
+              <button className="flex-1 h-28 bg-gray-50 border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center text-gray-400 hover:border-primary-400 hover:text-primary-500 hover:bg-primary-50 transition-all">
+                <Upload className="w-8 h-8 mb-2" />
+                <span className="text-sm font-medium">上传图片</span>
+              </button>
             </div>
           </div>
 
