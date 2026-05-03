@@ -94,6 +94,7 @@ function RatioVisualizer({ ratio, isSelected, onClick }: {
   return (
     <button
       onClick={onClick}
+      type="button"
       className={`flex flex-col items-center justify-center p-2 rounded-lg transition-all ${
         isSelected
           ? 'bg-white text-black shadow-sm border border-gray-200'
@@ -136,6 +137,7 @@ export function ImageSettingsPanel({
   const [selectedCount, setSelectedCount] = useState(initialCount)
   const [panelStyle, setPanelStyle] = useState<{ top?: number; bottom?: number }>({})
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
 
   // 计算面板位置
@@ -145,20 +147,16 @@ export function ImageSettingsPanel({
     const trigger = triggerRef.current
     const triggerRect = trigger.getBoundingClientRect()
     const viewportHeight = window.innerHeight
-    const panelMaxHeight = 400 // 面板的估计最大高度
+    const panelMaxHeight = 400
 
-    // 检查按钮上方是否有足够空间
     const spaceAbove = triggerRect.top
     const spaceBelow = viewportHeight - triggerRect.bottom
 
     if (spaceAbove >= panelMaxHeight) {
-      // 上方空间足够，显示在上方
       setPanelStyle({ bottom: window.innerHeight - triggerRect.top + 8 })
     } else if (spaceBelow >= panelMaxHeight) {
-      // 下方空间足够，显示在下方
       setPanelStyle({ top: triggerRect.bottom + 8 })
     } else {
-      // 空间都不够，选择空间较大的一侧
       if (spaceAbove > spaceBelow) {
         setPanelStyle({ bottom: window.innerHeight - triggerRect.top + 8 })
       } else {
@@ -167,29 +165,42 @@ export function ImageSettingsPanel({
     }
   }, [])
 
-  // 处理外部点击关闭
+  // 处理外部点击关闭 - 修复：需要检查点击是否在面板内
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (
-        triggerRef.current &&
-        !triggerRef.current.contains(event.target as Node)
-      ) {
-        setIsOpen(false)
+      const target = event.target as Node
+      
+      // 如果点击在按钮内，让按钮的onClick处理
+      if (triggerRef.current && triggerRef.current.contains(target)) {
+        return
       }
+      
+      // 如果点击在面板内，不关闭
+      if (panelRef.current && panelRef.current.contains(target)) {
+        return
+      }
+      
+      // 否则关闭面板
+      setIsOpen(false)
     }
 
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
+    // 使用 setTimeout 确保事件监听器在点击事件之后添加
+    const timer = setTimeout(() => {
+      document.addEventListener('mousedown', handleClickOutside)
+    }, 0)
+    
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
   }, [])
 
   // 当面板打开时，计算位置并滚动到顶部
   useEffect(() => {
     if (isOpen) {
       calculatePosition()
-      // 添加窗口大小变化监听
       window.addEventListener('resize', calculatePosition)
       
-      // 确保内容滚动到顶部
       setTimeout(() => {
         if (contentRef.current) {
           contentRef.current.scrollTop = 0
@@ -217,12 +228,19 @@ export function ImageSettingsPanel({
     onCountChange?.(count)
   }
 
+  // 处理按钮点击
+  const handleTriggerClick = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    setIsOpen(!isOpen)
+  }
+
   return (
     <div className="relative inline-block">
       {/* 触发器按钮 */}
       <button
         ref={triggerRef}
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={handleTriggerClick}
+        type="button"
         className="flex items-center space-x-2 px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm hover:bg-gray-100 transition-all"
       >
         <Settings className="w-4 h-4 text-primary-500" />
@@ -239,11 +257,13 @@ export function ImageSettingsPanel({
       {/* 设置面板 - 使用 fixed 定位确保在视口内 */}
       {isOpen && (
         <div
+          ref={panelRef}
           className="fixed left-0 w-96 bg-white rounded-2xl shadow-xl border border-gray-100 z-50"
           style={{
             ...panelStyle,
             marginLeft: triggerRef.current ? triggerRef.current.getBoundingClientRect().left : 0,
           }}
+          onClick={(e) => e.stopPropagation()}
         >
           {/* 面板标题 - 固定在顶部 */}
           <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-gray-100 bg-white rounded-t-2xl">
@@ -253,7 +273,7 @@ export function ImageSettingsPanel({
             </div>
           </div>
 
-          {/* 可滚动内容区域 - 明确设置最大高度 */}
+          {/* 可滚动内容区域 */}
           <div 
             ref={contentRef}
             className="overflow-y-auto p-5 bg-white"
@@ -270,7 +290,11 @@ export function ImageSettingsPanel({
                   {qualityOptions.map((option) => (
                     <button
                       key={option.id}
-                      onClick={() => setSelectedQuality(option.id)}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setSelectedQuality(option.id)
+                      }}
+                      type="button"
                       className={`py-2 px-3 rounded-lg text-sm font-medium transition-all ${
                         selectedQuality === option.id
                           ? 'bg-white text-black shadow-sm border border-gray-200'
@@ -293,7 +317,11 @@ export function ImageSettingsPanel({
                   {clarityOptions.map((option) => (
                     <button
                       key={option.id}
-                      onClick={() => setSelectedClarity(option.id)}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setSelectedClarity(option.id)
+                      }}
+                      type="button"
                       className={`py-2 px-3 rounded-lg text-sm font-medium transition-all ${
                         selectedClarity === option.id
                           ? 'bg-white text-black shadow-sm border border-gray-200'
@@ -324,7 +352,7 @@ export function ImageSettingsPanel({
                 </div>
               </div>
 
-              {/* 图片张数 - 只显示数字，移除小方块 */}
+              {/* 图片张数 */}
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm font-medium text-gray-700">图片张数</span>
@@ -334,7 +362,11 @@ export function ImageSettingsPanel({
                   {countOptions.map((option) => (
                     <button
                       key={option.id}
-                      onClick={() => handleCountSelect(option)}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        handleCountSelect(option)
+                      }}
+                      type="button"
                       className={`py-2 px-3 rounded-lg text-sm font-medium transition-all ${
                         selectedCount === option.value
                           ? 'bg-white text-black shadow-sm border border-gray-200'
@@ -361,5 +393,4 @@ export function ImageSettingsPanel({
   )
 }
 
-// 导出类型
 export type { RatioOption, CountOption, QualityOption, ClarityOption }

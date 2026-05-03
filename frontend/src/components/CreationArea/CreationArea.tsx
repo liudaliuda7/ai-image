@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Image, Video, Users, Sparkles, Upload, Wand2, ArrowRight, Palette, X } from 'lucide-react'
 import { StyleModelModal, StyleModel } from './StyleModelModal'
 import { ImageSettingsPanel, RatioOption, CountOption } from './ImageSettingsPanel'
+import { ImageUploadModal, UploadedImage } from './ImageUploadModal'
 
 interface Tab {
   id: string
@@ -18,6 +19,9 @@ export function CreationArea() {
   const [isGenerating, setIsGenerating] = useState(false)
   const [isStyleModalOpen, setIsStyleModalOpen] = useState(false)
   const [selectedStyleModel, setSelectedStyleModel] = useState<StyleModel | null>(null)
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false)
+  const [selectedUploadImage, setSelectedUploadImage] = useState<UploadedImage | null>(null)
+  const [showImagePopover, setShowImagePopover] = useState(false)
 
   const tabs: Tab[] = [
     { id: 'image', label: '图片生成', icon: <Image className="w-4 h-4" /> },
@@ -32,8 +36,6 @@ export function CreationArea() {
     { id: 'flux', name: 'Flux.1' },
     { id: 'sd21', name: 'SD 2.1' },
   ]
-
-
 
   const handleGenerate = () => {
     if (!prompt.trim()) return
@@ -90,6 +92,7 @@ export function CreationArea() {
           </div>
 
           <div className="flex items-center space-x-4 mb-6">
+            {/* 风格模型按钮 */}
             {selectedStyleModel ? (
               <div className="relative group">
                 <button
@@ -101,18 +104,15 @@ export function CreationArea() {
                     alt={selectedStyleModel.name}
                     className="w-full h-full object-cover"
                   />
-                  {/* 左上角风格模型图标 */}
                   <div className="absolute top-1 left-1 p-1 bg-white/80 backdrop-blur-sm rounded-md">
                     <Palette className="w-3 h-3 text-primary-600" />
                   </div>
-                  {/* 悬停时显示风格名称 */}
                   <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                     <span className="text-white text-xs font-medium text-center px-1">
                       {selectedStyleModel.name}
                     </span>
                   </div>
                 </button>
-                {/* 右上角减号按钮 */}
                 <button
                   onClick={(e) => {
                     e.stopPropagation()
@@ -136,10 +136,77 @@ export function CreationArea() {
 
             <div className="w-px h-16 bg-gray-200"></div>
 
-            <button className="w-16 h-16 bg-gray-50 border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center text-gray-400 hover:border-primary-400 hover:text-primary-500 hover:bg-primary-50 transition-all">
-              <Upload className="w-6 h-6 mb-1" />
-              <span className="text-xs font-medium">上传图片</span>
-            </button>
+            {/* 上传图片按钮 */}
+            {selectedUploadImage ? (
+              <div className="relative group">
+                {/* Popover - 显示在图片上方 */}
+                {showImagePopover && (
+                  <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 z-50">
+                    <div className="relative bg-white rounded-xl shadow-xl border border-gray-200 p-2 max-w-xs">
+                      {/* 大图预览 */}
+                      <img
+                        src={selectedUploadImage.url}
+                        alt={selectedUploadImage.name}
+                        className="max-w-48 max-h-36 object-contain rounded-lg"
+                      />
+                      {/* 图片信息 */}
+                      <div className="mt-2 px-1">
+                        <p className="text-xs font-medium text-gray-900 truncate">
+                          {selectedUploadImage.name}
+                        </p>
+                        <p className="text-xs text-gray-500">
+                          {selectedUploadImage.size} · {selectedUploadImage.uploadDate}
+                        </p>
+                      </div>
+                      {/* 小三角 */}
+                      <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-full">
+                        <div className="w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-white"></div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* 选中图片展示按钮 */}
+                <button
+                  onClick={() => setIsUploadModalOpen(true)}
+                  onMouseEnter={() => setShowImagePopover(true)}
+                  onMouseLeave={() => setShowImagePopover(false)}
+                  className="w-16 h-16 rounded-xl overflow-hidden relative shadow-lg border-2 border-primary-200 hover:border-primary-400 transition-all"
+                >
+                  <img
+                    src={selectedUploadImage.thumbnail}
+                    alt={selectedUploadImage.name}
+                    className="w-full h-full object-cover"
+                  />
+                  {/* 悬停遮罩 */}
+                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <span className="text-white text-xs font-medium text-center px-1">
+                      点击更换
+                    </span>
+                  </div>
+                </button>
+
+                {/* 右上角删除图标 */}
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setSelectedUploadImage(null)
+                  }}
+                  className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full flex items-center justify-center text-white hover:bg-red-600 transition-colors shadow-md"
+                  title="删除图片"
+                >
+                  <X className="w-2 h-2" />
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => setIsUploadModalOpen(true)}
+                className="w-16 h-16 bg-gray-50 border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center text-gray-400 hover:border-primary-400 hover:text-primary-500 hover:bg-primary-50 transition-all"
+              >
+                <Upload className="w-6 h-6 mb-1" />
+                <span className="text-xs font-medium">上传图片</span>
+              </button>
+            )}
           </div>
 
           <div className="flex items-center justify-between pt-4 border-t border-gray-100">
@@ -187,6 +254,14 @@ export function CreationArea() {
         isOpen={isStyleModalOpen}
         onClose={() => setIsStyleModalOpen(false)}
         onSelect={(styleModel) => setSelectedStyleModel(styleModel)}
+      />
+
+      {/* 上传图片弹窗 */}
+      <ImageUploadModal
+        isOpen={isUploadModalOpen}
+        onClose={() => setIsUploadModalOpen(false)}
+        onSelect={(image) => setSelectedUploadImage(image)}
+        selectedImageId={selectedUploadImage?.id}
       />
     </div>
   )
