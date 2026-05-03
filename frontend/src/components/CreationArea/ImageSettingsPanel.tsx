@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { Settings, ChevronDown, Image as ImageIcon } from 'lucide-react'
 
 // 定义类型接口
@@ -134,16 +134,43 @@ export function ImageSettingsPanel({
   const [selectedClarity, setSelectedClarity] = useState('high')
   const [selectedRatio, setSelectedRatio] = useState(initialRatio)
   const [selectedCount, setSelectedCount] = useState(initialCount)
-  const panelRef = useRef<HTMLDivElement>(null)
+  const [panelStyle, setPanelStyle] = useState<{ top?: number; bottom?: number }>({})
   const triggerRef = useRef<HTMLButtonElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
+
+  // 计算面板位置
+  const calculatePosition = useCallback(() => {
+    if (!triggerRef.current) return
+    
+    const trigger = triggerRef.current
+    const triggerRect = trigger.getBoundingClientRect()
+    const viewportHeight = window.innerHeight
+    const panelMaxHeight = 400 // 面板的估计最大高度
+
+    // 检查按钮上方是否有足够空间
+    const spaceAbove = triggerRect.top
+    const spaceBelow = viewportHeight - triggerRect.bottom
+
+    if (spaceAbove >= panelMaxHeight) {
+      // 上方空间足够，显示在上方
+      setPanelStyle({ bottom: window.innerHeight - triggerRect.top + 8 })
+    } else if (spaceBelow >= panelMaxHeight) {
+      // 下方空间足够，显示在下方
+      setPanelStyle({ top: triggerRect.bottom + 8 })
+    } else {
+      // 空间都不够，选择空间较大的一侧
+      if (spaceAbove > spaceBelow) {
+        setPanelStyle({ bottom: window.innerHeight - triggerRect.top + 8 })
+      } else {
+        setPanelStyle({ top: triggerRect.bottom + 8 })
+      }
+    }
+  }, [])
 
   // 处理外部点击关闭
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (
-        panelRef.current && 
-        !panelRef.current.contains(event.target as Node) &&
         triggerRef.current &&
         !triggerRef.current.contains(event.target as Node)
       ) {
@@ -155,17 +182,27 @@ export function ImageSettingsPanel({
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  // 当面板打开时，确保滚动到顶部
+  // 当面板打开时，计算位置并滚动到顶部
   useEffect(() => {
-    if (isOpen && contentRef.current) {
-      // 使用 setTimeout 确保 DOM 完全渲染后再滚动
+    if (isOpen) {
+      calculatePosition()
+      // 添加窗口大小变化监听
+      window.addEventListener('resize', calculatePosition)
+      
+      // 确保内容滚动到顶部
       setTimeout(() => {
         if (contentRef.current) {
           contentRef.current.scrollTop = 0
         }
       }, 10)
+    } else {
+      window.removeEventListener('resize', calculatePosition)
     }
-  }, [isOpen])
+    
+    return () => {
+      window.removeEventListener('resize', calculatePosition)
+    }
+  }, [isOpen, calculatePosition])
 
   const currentRatio = ratioOptions.find(r => r.id === selectedRatio) || ratioOptions[0]
   const currentCount = countOptions.find(c => c.value === selectedCount) || countOptions[0]
@@ -199,14 +236,17 @@ export function ImageSettingsPanel({
         <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
-      {/* 设置面板 - 显示在按钮上方 */}
+      {/* 设置面板 - 使用 fixed 定位确保在视口内 */}
       {isOpen && (
         <div
-          ref={panelRef}
-          className="absolute bottom-full left-0 mb-2 w-96 bg-white rounded-2xl shadow-xl border border-gray-100 z-50"
+          className="fixed left-0 w-96 bg-white rounded-2xl shadow-xl border border-gray-100 z-50"
+          style={{
+            ...panelStyle,
+            marginLeft: triggerRef.current ? triggerRef.current.getBoundingClientRect().left : 0,
+          }}
         >
           {/* 面板标题 - 固定在顶部 */}
-          <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-gray-100">
+          <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-gray-100 bg-white rounded-t-2xl">
             <div className="flex items-center space-x-2">
               <ImageIcon className="w-5 h-5 text-primary-500" />
               <h3 className="font-semibold text-gray-900">图片设置</h3>
@@ -216,8 +256,8 @@ export function ImageSettingsPanel({
           {/* 可滚动内容区域 - 明确设置最大高度 */}
           <div 
             ref={contentRef}
-            className="overflow-y-auto p-5"
-            style={{ maxHeight: '320px' }}
+            className="overflow-y-auto p-5 bg-white"
+            style={{ maxHeight: '300px' }}
           >
             <div className="space-y-5">
               {/* 图像质量 */}
