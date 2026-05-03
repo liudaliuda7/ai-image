@@ -251,10 +251,10 @@ export function StyleModelModal({ isOpen, onClose, onSelect }: StyleModelModalPr
       <div className="fixed inset-0 flex items-center justify-center p-4">
         <DialogPanel className="w-full max-w-5xl max-h-[90vh] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden">
           {/* 弹窗头部 */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gray-50">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-white">
             <div className="flex items-center space-x-8">
               {/* Tab选项 */}
-              <div className="flex items-center space-x-1 bg-white p-1 rounded-xl shadow-sm">
+              <div className="flex items-center space-x-1 bg-gray-100 p-1 rounded-xl shadow-sm">
                 {tabs.map((tab) => (
                   <button
                     key={tab.id}
@@ -279,7 +279,7 @@ export function StyleModelModal({ isOpen, onClose, onSelect }: StyleModelModalPr
                   placeholder="搜索风格模型..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 pr-4 py-2 w-64 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="pl-10 pr-4 py-2 w-64 bg-gray-100 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                 />
               </div>
             </div>
@@ -411,7 +411,7 @@ export function StyleModelModal({ isOpen, onClose, onSelect }: StyleModelModalPr
 
           {/* 我的收藏页（占位） */}
           {activeTab === 'favorites' && (
-            <div className="flex-1 flex flex-col items-center justify-center h-96 text-gray-400">
+            <div className="flex-1 flex flex-col items-center justify-center py-20 text-gray-400">
               <Bookmark className="w-16 h-16 mb-4" />
               <p className="text-lg font-medium">暂无收藏的风格模型</p>
               <p className="text-sm mt-2">在广场中点击收藏按钮即可添加到这里</p>
@@ -420,7 +420,7 @@ export function StyleModelModal({ isOpen, onClose, onSelect }: StyleModelModalPr
 
           {/* 最近使用页（占位） */}
           {activeTab === 'recent' && (
-            <div className="flex-1 flex flex-col items-center justify-center h-96 text-gray-400">
+            <div className="flex-1 flex flex-col items-center justify-center py-20 text-gray-400">
               <Clock className="w-16 h-16 mb-4" />
               <p className="text-lg font-medium">暂无最近使用的风格模型</p>
               <p className="text-sm mt-2">使用过的风格模型将会显示在这里</p>
