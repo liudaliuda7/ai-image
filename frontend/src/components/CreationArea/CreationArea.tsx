@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Image, Video, Users, Sparkles, Upload, Wand2, ArrowRight, Palette, X } from 'lucide-react'
 import { StyleModelModal, StyleModel } from './StyleModelModal'
+import { ImageSettingsPanel, RatioOption, CountOption } from './ImageSettingsPanel'
 
 interface Tab {
   id: string
@@ -13,6 +14,7 @@ export function CreationArea() {
   const [prompt, setPrompt] = useState('')
   const [selectedModel, setSelectedModel] = useState('sdxl')
   const [selectedRatio, setSelectedRatio] = useState('1:1')
+  const [selectedCount, setSelectedCount] = useState(1)
   const [isGenerating, setIsGenerating] = useState(false)
   const [isStyleModalOpen, setIsStyleModalOpen] = useState(false)
   const [selectedStyleModel, setSelectedStyleModel] = useState<StyleModel | null>(null)
@@ -31,13 +33,7 @@ export function CreationArea() {
     { id: 'sd21', name: 'SD 2.1' },
   ]
 
-  const ratios = [
-    { id: '1:1', label: '1:1', width: 1024, height: 1024 },
-    { id: '3:4', label: '3:4', width: 768, height: 1024 },
-    { id: '4:3', label: '4:3', width: 1024, height: 768 },
-    { id: '9:16', label: '9:16', width: 576, height: 1024 },
-    { id: '16:9', label: '16:9', width: 1024, height: 576 },
-  ]
+
 
   const handleGenerate = () => {
     if (!prompt.trim()) return
@@ -163,20 +159,12 @@ export function CreationArea() {
                 </select>
               </div>
 
-              <div className="flex items-center space-x-2">
-                <span className="text-sm text-gray-500">比例：</span>
-                <div className="flex items-center space-x-1 bg-gray-50 p-1 rounded-lg">
-                  {ratios.map((ratio) => (
-                    <button
-                      key={ratio.id}
-                      onClick={() => setSelectedRatio(ratio.id)}
-                      className={`px-3 py-1 text-xs font-medium rounded-md transition-all ${selectedRatio === ratio.id ? 'bg-white text-primary-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
-                    >
-                      {ratio.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <ImageSettingsPanel
+                initialRatio={selectedRatio}
+                initialCount={selectedCount}
+                onRatioChange={(ratio: RatioOption) => setSelectedRatio(ratio.id)}
+                onCountChange={(count: CountOption) => setSelectedCount(count.value)}
+              />
             </div>
 
             <button
