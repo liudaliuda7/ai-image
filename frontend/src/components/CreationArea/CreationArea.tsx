@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Image, Video, Users, Sparkles, Upload, Wand2, Layers, ArrowRight, Palette } from 'lucide-react'
+import { Image, Video, Users, Sparkles, Upload, Wand2, ArrowRight, Palette, X } from 'lucide-react'
+import { StyleModelModal, StyleModel } from './StyleModelModal'
 
 interface Tab {
   id: string
@@ -13,6 +14,8 @@ export function CreationArea() {
   const [selectedModel, setSelectedModel] = useState('sdxl')
   const [selectedRatio, setSelectedRatio] = useState('1:1')
   const [isGenerating, setIsGenerating] = useState(false)
+  const [isStyleModalOpen, setIsStyleModalOpen] = useState(false)
+  const [selectedStyleModel, setSelectedStyleModel] = useState<StyleModel | null>(null)
 
   const tabs: Tab[] = [
     { id: 'image', label: '图片生成', icon: <Image className="w-4 h-4" /> },
@@ -91,10 +94,49 @@ export function CreationArea() {
           </div>
 
           <div className="flex items-center space-x-4 mb-6">
-            <button className="w-16 h-16 bg-gradient-to-b from-primary-500 to-primary-600 rounded-xl flex flex-col items-center justify-center text-white hover:from-primary-600 hover:to-primary-700 transition-all shadow-lg shadow-primary-100">
-              <Palette className="w-6 h-6 mb-1" />
-              <span className="text-xs font-medium text-white">风格模型</span>
-            </button>
+            {selectedStyleModel ? (
+              <div className="relative group">
+                <button
+                  onClick={() => setIsStyleModalOpen(true)}
+                  className="w-16 h-16 rounded-xl overflow-hidden relative shadow-lg border-2 border-primary-200 hover:border-primary-400 transition-all"
+                >
+                  <img
+                    src={selectedStyleModel.image}
+                    alt={selectedStyleModel.name}
+                    className="w-full h-full object-cover"
+                  />
+                  {/* 左上角风格模型图标 */}
+                  <div className="absolute top-1 left-1 p-1 bg-white/80 backdrop-blur-sm rounded-md">
+                    <Palette className="w-3 h-3 text-primary-600" />
+                  </div>
+                  {/* 悬停时显示风格名称 */}
+                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <span className="text-white text-xs font-medium text-center px-1">
+                      {selectedStyleModel.name}
+                    </span>
+                  </div>
+                </button>
+                {/* 右上角减号按钮 */}
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setSelectedStyleModel(null)
+                  }}
+                  className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full flex items-center justify-center text-white hover:bg-red-600 transition-colors shadow-md"
+                  title="移除风格模型"
+                >
+                  <X className="w-2 h-2" />
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => setIsStyleModalOpen(true)}
+                className="w-16 h-16 bg-gradient-to-b from-primary-500 to-primary-600 rounded-xl flex flex-col items-center justify-center text-white hover:from-primary-600 hover:to-primary-700 transition-all shadow-lg shadow-primary-100"
+              >
+                <Palette className="w-6 h-6 mb-1" />
+                <span className="text-xs font-medium text-white">风格模型</span>
+              </button>
+            )}
 
             <div className="w-px h-16 bg-gray-200"></div>
 
@@ -151,6 +193,13 @@ export function CreationArea() {
           </div>
         </div>
       </div>
+
+      {/* 风格模型弹窗 */}
+      <StyleModelModal
+        isOpen={isStyleModalOpen}
+        onClose={() => setIsStyleModalOpen(false)}
+        onSelect={(styleModel) => setSelectedStyleModel(styleModel)}
+      />
     </div>
   )
 }
