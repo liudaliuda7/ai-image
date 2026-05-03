@@ -266,7 +266,7 @@ export function StyleModelModal({ isOpen, onClose, onSelect }: StyleModelModalPr
                     }`}
                   >
                     {tab.icon}
-                    <span>{tab.name}</span>
+                    <span className="text-inherit">{tab.name}</span>
                   </button>
                 ))}
               </div>
