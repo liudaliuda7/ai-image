@@ -76,7 +76,6 @@ function RatioVisualizer({ ratio, isSelected, onClick }: {
   isSelected: boolean
   onClick: () => void 
 }) {
-  // 原始大小48，缩小0.6倍后为28.8，取28
   const maxSize = 28
   let displayWidth: number
   let displayHeight: number
@@ -98,10 +97,10 @@ function RatioVisualizer({ ratio, isSelected, onClick }: {
       className={`flex flex-col items-center justify-center p-2 rounded-lg transition-all ${
         isSelected
           ? 'bg-white text-black shadow-sm border border-gray-200'
-          : 'bg-white text-gray-700 border border-transparent hover:bg-gray-50'
+          : 'text-gray-700 border border-transparent hover:bg-gray-100'
       }`}
+      style={{ backgroundColor: isSelected ? undefined : '#f3f4f6' }}
     >
-      {/* 缩小容器高度和宽度 */}
       <div className="flex items-center justify-center h-10 w-10">
         <div
           className={`rounded transition-all ${
@@ -115,7 +114,6 @@ function RatioVisualizer({ ratio, isSelected, onClick }: {
           }}
         />
       </div>
-      {/* 只显示比例标签，去掉像素尺寸 */}
       <span className={`text-xs font-medium mt-1 ${
         isSelected ? 'text-black' : 'text-gray-700'
       }`}>
@@ -138,6 +136,7 @@ export function ImageSettingsPanel({
   const [selectedCount, setSelectedCount] = useState(initialCount)
   const panelRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
 
   // 处理外部点击关闭
   useEffect(() => {
@@ -156,13 +155,10 @@ export function ImageSettingsPanel({
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  // 当面板打开时，滚动到顶部
+  // 当面板打开时，确保滚动到顶部
   useEffect(() => {
-    if (isOpen && panelRef.current) {
-      const scrollableElement = panelRef.current.querySelector('.scroll-content')
-      if (scrollableElement) {
-        scrollableElement.scrollTop = 0
-      }
+    if (isOpen && contentRef.current) {
+      contentRef.current.scrollTop = 0
     }
   }, [isOpen])
 
@@ -198,12 +194,12 @@ export function ImageSettingsPanel({
         <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
-      {/* 设置面板 - 修改定位和高度 */}
+      {/* 设置面板 - 改为在按钮下方显示，确保内容从顶部开始 */}
       {isOpen && (
         <div
           ref={panelRef}
-          className="absolute bottom-full left-0 mb-2 w-96 bg-white rounded-2xl shadow-xl border border-gray-100 z-50 flex flex-col"
-          style={{ maxHeight: 'calc(100vh - 200px)', minHeight: '300px' }}
+          className="absolute top-full left-0 mt-2 w-96 bg-white rounded-2xl shadow-xl border border-gray-100 z-50 flex flex-col"
+          style={{ maxHeight: '400px' }}
         >
           {/* 面板标题 - 固定在顶部 */}
           <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-gray-100 flex-shrink-0">
@@ -213,9 +209,11 @@ export function ImageSettingsPanel({
             </div>
           </div>
 
-          {/* 可滚动内容区域 - 添加scroll-content类用于JS选择 */}
+          {/* 可滚动内容区域 - 明确设置最大高度 */}
           <div 
-            className="scroll-content flex-1 overflow-y-auto p-5"
+            ref={contentRef}
+            className="overflow-y-auto p-5"
+            style={{ maxHeight: '320px' }}
           >
             <div className="space-y-5">
               {/* 图像质量 */}
@@ -224,8 +222,7 @@ export function ImageSettingsPanel({
                   <span className="text-sm font-medium text-gray-700">图像质量</span>
                   <span className="text-xs text-gray-400">影响生成速度和效果</span>
                 </div>
-                {/* 添加灰色背景 */}
-                <div className="grid grid-cols-4 gap-2 p-2 bg-gray-100 rounded-xl">
+                <div className="grid grid-cols-4 gap-2 p-2 bg-gray-100 rounded-xl" style={{ backgroundColor: '#f3f4f6' }}>
                   {qualityOptions.map((option) => (
                     <button
                       key={option.id}
@@ -233,7 +230,7 @@ export function ImageSettingsPanel({
                       className={`py-2 px-3 rounded-lg text-sm font-medium transition-all ${
                         selectedQuality === option.id
                           ? 'bg-white text-black shadow-sm border border-gray-200'
-                          : 'bg-transparent text-gray-700 hover:bg-gray-50'
+                          : 'text-gray-700 hover:bg-gray-100'
                       }`}
                     >
                       {option.name}
@@ -248,8 +245,7 @@ export function ImageSettingsPanel({
                   <span className="text-sm font-medium text-gray-700">清晰度</span>
                   <span className="text-xs text-gray-400">调整画面锐利程度</span>
                 </div>
-                {/* 添加灰色背景 */}
-                <div className="grid grid-cols-4 gap-2 p-2 bg-gray-100 rounded-xl">
+                <div className="grid grid-cols-4 gap-2 p-2 rounded-xl" style={{ backgroundColor: '#f3f4f6' }}>
                   {clarityOptions.map((option) => (
                     <button
                       key={option.id}
@@ -257,7 +253,7 @@ export function ImageSettingsPanel({
                       className={`py-2 px-3 rounded-lg text-sm font-medium transition-all ${
                         selectedClarity === option.id
                           ? 'bg-white text-black shadow-sm border border-gray-200'
-                          : 'bg-transparent text-gray-700 hover:bg-gray-50'
+                          : 'text-gray-700 hover:bg-gray-100'
                       }`}
                     >
                       {option.name}
@@ -272,8 +268,7 @@ export function ImageSettingsPanel({
                   <span className="text-sm font-medium text-gray-700">图片尺寸</span>
                   <span className="text-xs text-gray-400">选择输出比例</span>
                 </div>
-                {/* 添加灰色背景 */}
-                <div className="grid grid-cols-5 gap-2 p-2 bg-gray-100 rounded-xl">
+                <div className="grid grid-cols-5 gap-2 p-2 rounded-xl" style={{ backgroundColor: '#f3f4f6' }}>
                   {ratioOptions.map((ratio) => (
                     <RatioVisualizer
                       key={ratio.id}
@@ -291,8 +286,7 @@ export function ImageSettingsPanel({
                   <span className="text-sm font-medium text-gray-700">图片张数</span>
                   <span className="text-xs text-gray-400">一次生成多张</span>
                 </div>
-                {/* 添加灰色背景 */}
-                <div className="grid grid-cols-4 gap-2 p-2 bg-gray-100 rounded-xl">
+                <div className="grid grid-cols-4 gap-2 p-2 rounded-xl" style={{ backgroundColor: '#f3f4f6' }}>
                   {countOptions.map((option) => (
                     <button
                       key={option.id}
@@ -300,10 +294,9 @@ export function ImageSettingsPanel({
                       className={`py-2 px-3 rounded-lg text-sm font-medium transition-all ${
                         selectedCount === option.value
                           ? 'bg-white text-black shadow-sm border border-gray-200'
-                          : 'bg-transparent text-gray-700 hover:bg-gray-50'
+                          : 'text-gray-700 hover:bg-gray-100'
                       }`}
                     >
-                      {/* 只显示数字，移除小方块 */}
                       <span className="text-base font-semibold">{option.name}</span>
                     </button>
                   ))}
