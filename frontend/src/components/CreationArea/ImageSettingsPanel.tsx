@@ -158,7 +158,12 @@ export function ImageSettingsPanel({
   // 当面板打开时，确保滚动到顶部
   useEffect(() => {
     if (isOpen && contentRef.current) {
-      contentRef.current.scrollTop = 0
+      // 使用 setTimeout 确保 DOM 完全渲染后再滚动
+      setTimeout(() => {
+        if (contentRef.current) {
+          contentRef.current.scrollTop = 0
+        }
+      }, 10)
     }
   }, [isOpen])
 
@@ -194,15 +199,14 @@ export function ImageSettingsPanel({
         <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
-      {/* 设置面板 - 改为在按钮下方显示，确保内容从顶部开始 */}
+      {/* 设置面板 - 显示在按钮上方 */}
       {isOpen && (
         <div
           ref={panelRef}
-          className="absolute top-full left-0 mt-2 w-96 bg-white rounded-2xl shadow-xl border border-gray-100 z-50 flex flex-col"
-          style={{ maxHeight: '400px' }}
+          className="absolute bottom-full left-0 mb-2 w-96 bg-white rounded-2xl shadow-xl border border-gray-100 z-50"
         >
           {/* 面板标题 - 固定在顶部 */}
-          <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-gray-100 flex-shrink-0">
+          <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-gray-100">
             <div className="flex items-center space-x-2">
               <ImageIcon className="w-5 h-5 text-primary-500" />
               <h3 className="font-semibold text-gray-900">图片设置</h3>
@@ -222,7 +226,7 @@ export function ImageSettingsPanel({
                   <span className="text-sm font-medium text-gray-700">图像质量</span>
                   <span className="text-xs text-gray-400">影响生成速度和效果</span>
                 </div>
-                <div className="grid grid-cols-4 gap-2 p-2 bg-gray-100 rounded-xl" style={{ backgroundColor: '#f3f4f6' }}>
+                <div className="grid grid-cols-4 gap-2 p-2 rounded-xl" style={{ backgroundColor: '#f3f4f6' }}>
                   {qualityOptions.map((option) => (
                     <button
                       key={option.id}
